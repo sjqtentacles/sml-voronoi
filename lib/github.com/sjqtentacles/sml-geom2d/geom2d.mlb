@@ -1,0 +1,9 @@
+(* MLB for the sml-geom2d library: the vendored sml-glm vector type plus the
+ * geometry sources. Consumers reference this file.
+ *
+ * The dependency .mlb is brought in WITHOUT a `local` wrapper so consumers
+ * (the test suite, examples) can name `Glm` alongside `Geom2D`. *)
+$(SML_LIB)/basis/basis.mlb
+../lib/github.com/sjqtentacles/sml-glm/glm.mlb
+geom2d.sig
+geom2d.sml
