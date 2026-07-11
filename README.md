@@ -69,6 +69,34 @@ make all-tests   # both
 make clean
 ```
 
+## Example
+
+`make example` builds and runs [`examples/demo.sml`](examples/demo.sml), which
+computes Voronoi diagrams for a 3-site triangle and a 4-site square, printing
+each cell's vertex count and shoelace area plus one cell's full polygon
+(output is byte-identical under MLton and Poly/ML):
+
+```
+Voronoi diagram of a triangle (3 sites):
+  site 0 (0.000, 0.000): 4 vertices, area 76.000
+  site 1 (4.000, 0.000): 4 vertices, area 76.000
+  site 2 (2.000, 4.000): 5 vertices, area 104.000
+
+Voronoi diagram of a square of sites (4 sites):
+  site 0: 5 vertices, area 64.000
+  site 1: 4 vertices, area 64.000
+  site 2: 5 vertices, area 64.000
+  site 3: 5 vertices, area 64.000
+
+First triangle cell's polygon vertices:
+  (~6.000, 5.500)
+  (~6.000, ~6.000)
+  (2.000, ~6.000)
+  (2.000, 1.500)
+
+Sum of cell areas over the square case: 256.000
+```
+
 ## Project layout
 
 ```
