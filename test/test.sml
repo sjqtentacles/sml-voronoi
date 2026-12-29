@@ -84,6 +84,20 @@ fun run () = let
   val () = checkIntList "close but distinct sites both get cells" ([4, 4, 4], sizes near)
   val () = checkRealTol 1E~6 "close sites do not overlap" (192.0, total near)
 
+  val () = section "a distant site does not swallow small cells"
+  fun outlier (h, far) =
+    let
+      val cs = V.fromPoints
+        (List.tabulate (9, fn i => (h * real (i mod 3), h * real (i div 3)))
+         @ [(far, 0.0)])
+    in
+      List.length (poly cs 4) = 4
+      andalso Real.abs (polyArea (poly cs 4) - h * h) <= 1E~3 * h * h
+    end
+  val () = check "unit grid, site at 1e8" (outlier (1.0, 1E8))
+  val () = check "unit grid, site at 1e10" (outlier (1.0, 1E10))
+  val () = check "0.001 grid, site at 1e6" (outlier (0.001, 1E6))
+
   val () = section "co-circular sites give no repeated vertices"
   val square = V.fromPoints [(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0)]
   val () = checkIntList "square of sites" ([4, 4, 4, 4], sizes square)

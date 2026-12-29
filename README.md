@@ -46,8 +46,10 @@ exception NonFinite of int   (* index of a site with a NaN or infinite coordinat
   each side by the point spread plus 2). Cells on the convex hull are not truly unbounded.
 - **Coincident sites**: of several sites at exactly the same point, the first
   gets the cell and the later ones get `polygon = []`.
-- **Numerical precision**: distances below about 1e-9 of the site spread are
-  treated as zero, so vertices closer together than that are merged.
+- **Numerical precision**: in each cell, distances below about 1e-9 of the
+  distance to the nearest other site (or the rounding error of the box
+  coordinates, if larger) are treated as zero, so vertices closer together than
+  that are merged.
 - **No Delaunay triangulation**: the dual graph is not computed or exposed.
 
 ## Installing with smlpkg

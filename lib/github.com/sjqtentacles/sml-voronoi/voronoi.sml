@@ -85,11 +85,9 @@ struct
       val pad = spread + 2.0
       val bx0 = x0 - pad  val by0 = y0 - pad
       val bx1 = x1 + pad  val by1 = y1 + pad
-      (* Distances up to tol count as zero: a small fraction of the site spread,
-         but never less than the rounding error of the box coordinates. *)
-      val magnitude =
-        List.foldl Real.max 0.0 (List.map Real.abs [bx0, by0, bx1, by1])
-      val tol = 1E~9 * spread + 1E~15 * magnitude
+      (* Rounding error of the box coordinates *)
+      val rounding =
+        1E~15 * List.foldl Real.max 0.0 (List.map Real.abs [bx0, by0, bx1, by1])
       (* CCW bounding box *)
       val bbox = [(bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1)]
 
@@ -97,6 +95,13 @@ struct
         let
           val (xi, yi) = List.nth (pts, i)
           fun coincident (xj, yj) = Real.== (xi, xj) andalso Real.== (yi, yj)
+          (* Distances up to tol count as zero. It is a small fraction of the
+             distance to the nearest other site, hence of the cell's own size:
+             a fraction of the whole spread could exceed a small cell. *)
+          fun nearer (p as (xj, yj), d) =
+            if coincident p then d
+            else Real.min (d, Real.max (Real.abs (xi - xj), Real.abs (yi - yj)))
+          val tol = 1E~9 * List.foldl nearer spread pts + rounding
           (* Clip by the perpendicular bisector with every other site. Empty
              when an earlier site is at the same point and owns the cell. *)
           fun clipAll (_, [], poly) = poly
