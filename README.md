@@ -35,16 +35,19 @@ val { site = i, polygon = poly } = List.nth (cells, 0)
 ```sml
 type point = real * real
 type cell  = { site : int, polygon : point list }
+exception NonFinite of int   (* index of a site with a NaN or infinite coordinate *)
 ```
 
 ## Known limitations
 
 - **Brute-force O(n²)**: not suitable for thousands of sites. For large inputs,
   use Fortune's sweep-line algorithm (O(n log n)) — not yet implemented.
-- **Bounded cells only**: all cells are clipped to a bounding box (padded by
-  50% of the point spread). Cells on the convex hull are not truly unbounded.
-- **Numerical precision**: near-collinear or coincident sites may produce
-  degenerate cells with very few vertices; no special handling is applied.
+- **Bounded cells only**: all cells are clipped to a bounding box (padded on
+  each side by the point spread plus 2). Cells on the convex hull are not truly unbounded.
+- **Coincident sites**: of several sites at exactly the same point, the first
+  gets the cell and the later ones get `polygon = []`.
+- **Numerical precision**: distances below about 1e-9 of the site spread are
+  treated as zero, so vertices closer together than that are merged.
 - **No Delaunay triangulation**: the dual graph is not computed or exposed.
 
 ## Installing with smlpkg
@@ -83,10 +86,10 @@ Voronoi diagram of a triangle (3 sites):
   site 2 (2.000, 4.000): 5 vertices, area 104.000
 
 Voronoi diagram of a square of sites (4 sites):
-  site 0: 5 vertices, area 64.000
+  site 0: 4 vertices, area 64.000
   site 1: 4 vertices, area 64.000
-  site 2: 5 vertices, area 64.000
-  site 3: 5 vertices, area 64.000
+  site 2: 4 vertices, area 64.000
+  site 3: 4 vertices, area 64.000
 
 First triangle cell's polygon vertices:
   (~6.000, 5.500)
