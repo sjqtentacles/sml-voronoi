@@ -6,8 +6,9 @@
    [`sml-glm`](https://github.com/sjqtentacles/sml-glm) library; `pt`/`px`/`py`
    are thin constructors/accessors so callers never need to open Glm.
 
-   Everything is pure and total (no FFI, no ambient state). Real comparisons go
-   through an explicit epsilon (see `eps`); combinatorial results (hull vertices,
+   Everything is pure (no FFI, no ambient state). Predicates treat a result as
+   zero when it is within the rounding error of the coordinates it came from, so
+   they do not depend on the scale of the input; combinatorial results (hull vertices,
    triangle index triples, clipped vertex counts) are exact and returned in a
    canonical, deterministic order so output is byte-identical on MLton and
    Poly/ML. *)
@@ -21,8 +22,14 @@ sig
   val px : point -> real
   val py : point -> real
 
-  (* Shared tolerance for real-valued predicates. *)
+  (* 1e-9, the slack `segmentIntersection` allows in the position along each
+     segment, as a fraction of its length. Also handy for comparing results of
+     about unit size. The other predicates scale their own tolerance. *)
   val eps : real
+
+  (* Raised by `convexHull`, `delaunay`, `isDelaunay`, `clipHalfPlane`,
+     `clipPolygon` and `renderHull` when a coordinate is NaN or infinite. *)
+  exception NonFinite
 
   (* ---- orientation primitive ------------------------------------------ *)
 
@@ -69,7 +76,8 @@ sig
 
   (* Triangles as index triples into the input list, each triple sorted
      ascending and the list sorted lexicographically (canonical order).
-     Duplicate input points are ignored; needs >= 3 non-collinear points. *)
+     The triangles cover the convex hull. Duplicate input points are ignored
+     (the first index is used); needs >= 3 non-collinear points. *)
   val delaunay : point list -> (int * int * int) list
 
   (* True when no input point lies strictly inside the circumcircle of any
@@ -79,7 +87,9 @@ sig
   (* ---- polygon clipping (Sutherland-Hodgman) -------------------------- *)
 
   (* Clip `subject` against the half-plane to the LEFT of directed line a->b
-     (the side with positive `cross`). Returns the clipped vertex ring. *)
+     (the side with positive `cross`). Returns the clipped vertex ring; a vertex
+     on the line appears once, and a subject that only touches the half-plane
+     from outside gives []. *)
   val clipHalfPlane : point * point -> point list -> point list
 
   (* Clip the `subject` polygon by the CONVEX `clip` polygon (given
